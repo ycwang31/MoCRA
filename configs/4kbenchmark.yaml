@@ -1,0 +1,110 @@
+model:
+  num_frames: 5
+  base_dim: 64
+  num_blocks: 14
+  num_atoms: 96
+  atom_topk: 12
+  unshuffle_factor: 4
+  refiner_dim: 64
+  refiner_layers: 6
+  refiner_unshuffle: 2
+  refiner_guidance_dim: 32
+  attn_heads: 4
+  mlp_ratio: 2.0
+  dca_temperature: 1.0
+  dca_noise_std: 0.3
+  dca_short_side: 256
+  bb_short_side: 512
+  dca_head_dim: 128
+  dca_attn_layers: 1
+  dca_proj_hidden: 192
+  atom_init_scale: 0.02
+data:
+  dataset_root: datasets/4kbenchmark
+  train_split: train
+  val_split: test
+  test_split: test
+  task_list:
+  - dehaze
+  - derain
+  - denoise
+  - lowlight
+  sampling_strategy: cross_gpu_task_mixed
+  train_crop_size: 256
+  num_frames: 5
+  train_num_workers: 8
+  val_num_workers: 4
+  test_num_workers: 4
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 3
+  flow_dir: datasets/4kbenchmark/test/flow
+train:
+  epochs: 100
+  batch_size: 2
+  lr: 0.0002
+  weight_decay: 0.0001
+  warmup_epochs: 5
+  grad_clip_max_norm: 1.0
+  charbonnier_eps: 0.001
+  amp: true
+  gradient_checkpointing: true
+  log_every_steps: 200
+  val_every_epochs: 100
+  save_every_epochs: 50
+  val_distributed: true
+  checkpoint_dir: checkpoints/4kbenchmark
+  log_dir: logs/4kbenchmark
+  loss_pixel_weight: 1.0
+  loss_grad_weight: 0.15
+  loss_coarse_weight: 0.8
+  loss_perc_weight: 0.025
+  loss_balance_weight: 0.01
+  loss_incoherence_weight: 0.03
+  loss_alpha_temporal_weight: 0.08
+  loss_coarse_temporal_weight: 0.02
+  dew_lambda: 24.0
+  dew_scale: 0.03
+  dew_highpass_kernel: 17
+  dew_smooth_kernel: 3
+  coarse_temporal_rho: 0.05
+  incoherence_top_pairs: 10
+  specialization_start_step: 3500
+  routing_anneal_steps: 15000
+  routing_temp_start: 5.0
+  routing_temp_end: 0.4
+  ema_decay: 0.999
+  dinov2_weights_path: pretrained/dinov2_vits14_pretrain.pth
+  dinov2_hub_dir: pretrained/facebookresearch_dinov2_main
+  gradient_accumulation_steps: 1
+  val_metrics:
+  - psnr
+  - ssim
+  - fps
+eval:
+  metrics:
+  - psnr
+  - ssim
+  - lpips
+  - musiq
+  - maniqa
+  - warperror
+  - tlpips
+  - params
+  - fps
+  - gpu_mem
+  - latency
+  max_samples: null
+  efficiency_size:
+  - 2160
+  - 3840
+  tile:
+    enabled: true
+    size: 1536
+    overlap: 32
+test:
+  output_dir: results/4kbenchmark
+  save_images: false
+distributed:
+  backend: nccl
+  find_unused_parameters: true

@@ -1,0 +1,8 @@
+torch>=2.3
+numpy>=1.24
+opencv-python>=4.8
+tqdm>=4.66
+PyYAML>=6.0
+scikit-image>=0.21
+tensorboard>=2.14
+pyiqa>=0.1.11
